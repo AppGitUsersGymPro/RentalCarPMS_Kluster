@@ -138,6 +138,8 @@ export default function SettingsPage() {
           />
         </Card>
 
+        <ChangePasswordCard />
+
         <StaffLoginsCard />
 
         <div className="flex justify-end pb-4">
@@ -145,6 +147,58 @@ export default function SettingsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ChangePasswordCard() {
+  const { showToast } = useToast();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!currentPassword) { showToast('Enter your current password', 'error'); return; }
+    if (newPassword.length < 4) { showToast('New password must be at least 4 characters', 'error'); return; }
+    if (newPassword !== confirmPassword) { showToast('New password and confirmation do not match', 'error'); return; }
+
+    setSaving(true);
+    try {
+      await authApi.changeMyPassword(currentPassword, newPassword, confirmPassword);
+      showToast('Password updated');
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+    } catch (err) {
+      const data = err.response?.data;
+      showToast(data?.current_password?.[0] || data?.new_password?.[0] || data?.confirm_password?.[0] || 'Could not update password', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader icon={KeyRound} title="Change My Password" subtitle="Update the password used to log into this admin account" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Input
+          label="Current Password" type="password" value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          placeholder="Enter current password"
+        />
+        <Input
+          label="New Password" type="password" value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          placeholder="Min 4 characters"
+        />
+        <Input
+          label="Confirm New Password" type="password" value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          placeholder="Re-enter new password"
+        />
+      </div>
+      <div className="flex justify-end mt-3">
+        <Button icon={KeyRound} onClick={handleSubmit} loading={saving}>Update Password</Button>
+      </div>
+    </Card>
   );
 }
 

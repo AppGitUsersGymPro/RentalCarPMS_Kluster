@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./venv/Scripts/python.exe manage.py shell -c ' *)",
+      "Bash(node test_change_password.js)",
+      "Bash(npm install *)",
+      "Bash(npx playwright *)",
+      "Bash(curl -s -o /dev/null -w \"frontend:%{http_code} time:%{time_total}\\\\n\" http://localhost:5173/login --max-time 10)",
+      "Bash(curl -s -o /dev/null -w \"backend:%{http_code}\\\\n\" http://localhost:8000/admin/login/ --max-time 10)",
+      "Bash(curl -s http://localhost:8000/api/auth/login/ -X POST -H \"Content-Type: application/json\" -d '{\"username\":\"x\",\"password\":\"y\"}' -w \"\\\\nHTTP:%{http_code}\\\\n\" --max-time 10)",
+      "Bash(node -e ' *)",
+      "Bash(curl -s http://localhost:5180/login)",
+      "Bash(node test_change_password2.js)",
+      "Bash(taskkill //PID 5296 //T //F)",
+      "Bash(taskkill //PID 10868 //T //F)"
+    ]
+  }
+}

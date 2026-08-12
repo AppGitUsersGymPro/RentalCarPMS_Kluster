@@ -42,6 +42,28 @@ class CurrentUserView(APIView):
         return Response(AdminUserSerializer(request.user).data)
 
 
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        _require_admin(request.user)
+        current_password = request.data.get('current_password', '')
+        new_password = request.data.get('new_password', '')
+        confirm_password = request.data.get('confirm_password', '')
+
+        if not request.user.check_password(current_password):
+            raise ValidationError({'current_password': 'Current password is incorrect.'})
+        if not new_password or len(str(new_password)) < 4:
+            raise ValidationError({'new_password': 'Password must be at least 4 characters.'})
+        if new_password != confirm_password:
+            raise ValidationError({'confirm_password': 'Passwords do not match.'})
+
+        request.user.set_password(new_password)
+        request.user.save(update_fields=['password'])
+        logger.info("Admin password changed: %s", request.user.username)
+        return Response({'detail': 'Password updated successfully.'})
+
+
 class StaffAccountView(APIView):
     permission_classes = [IsAuthenticated]
 

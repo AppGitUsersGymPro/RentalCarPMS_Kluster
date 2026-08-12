@@ -33,3 +33,12 @@ export async function changeStaffPassword(id, password) {
   const resp = await client.patch(`/auth/staff-accounts/${id}/`, { password });
   return resp.data;
 }
+
+export async function changeMyPassword(currentPassword, newPassword, confirmPassword) {
+  const resp = await client.post('/auth/change-password/', {
+    current_password: currentPassword,
+    new_password: newPassword,
+    confirm_password: confirmPassword,
+  });
+  return resp.data;
+}
